@@ -3,7 +3,7 @@
 
 import os
 
-ROOT = r"C:\Users\22159\Documents\deepseek-harness\default-workspace\DS2026"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 ENV_BLOCKS = [
     ("p", "操作系统：Windows 11（x64）"),

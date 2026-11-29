@@ -10,6 +10,7 @@
 | 编译器 | MSVC 19.51（Visual Studio 2022），`/std:c++17` |
 | 备选编译器 | g++ / clang++，`-std=c++17 -O2` 即可（源码只用标准 C++17，Windows 专有代码已用 `_WIN32` 保护） |
 | 构建脚本 | `tools\build.bat [exp1\|exp2\|exp3\|exp4\|selftest\|all]` |
+| 编译器探测 | 脚本自动按顺序找：PATH 上的 `cl` → `vswhere` 定位的 Visual Studio → 常见安装路径 → PATH 上的 `g++`；都找不到时给出安装提示并以退出码 2 结束 |
 
 ```bat
 cd DS2026
@@ -38,6 +39,27 @@ build\exp4.exe --demo-only                         :: 只跑小样例，不跑�
 build\exp4.exe <输入文件> [输出文件]                :: 单文件排序并导出、统计
 build\selftest.exe                                 :: mystl 自检（17 项）
 ```
+
+## mystl 自检入口（验证入口）
+
+除四个应用之外，`mystl/selftest.cpp` 是自编库的独立验证程序，**不依赖任何实验数据**：
+
+```bat
+tools\build.bat selftest     :: 只编译自检程序
+build\selftest.exe           :: 运行，逐项打印 PASS/FAIL 与合计，有失败时退出码为 1
+```
+
+当前结果：**17 项全部通过**。它覆盖 `mystl/` 下全部 16 个头文件，做法是拿标准库容器当对照：
+
+| 被验证对象 | 对照标准 | 检查内容 |
+| --- | --- | --- |
+| vector / list / stack / queue / bitmap | 手工期望值 | 序列顺序、容量、按位读写 |
+| binary_heap、leftist_heap | `std::priority_queue` | 2000 次随机入堆后逐项弹出，顺序必须完全一致 |
+| bst、avl_tree、splay_tree、skip_list | `std::set` | 随机 4000 步增删查，返回布尔值与 size 逐步比对，中序序列与 `std::set` 一致 |
+| red_black_tree | `std::set` + 性质校验 | 增删 4000 步后校验根为黑、红结点无红孩子、各分支黑高一致 |
+| btree | `std::set` + 结构校验 | 关键字有序、子结点数匹配、叶层深度一致、中序序列一致 |
+| hash_table | `std::set` | 增删查与装载因子（超过 1 自动再散列） |
+| sort.hpp 五种排序 | `std::sort` | 20 组随机数据的结果逐项比对 |
 
 ## mystl 自编结构清单
 

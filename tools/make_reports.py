@@ -9,8 +9,12 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 from docx.shared import Pt
 
-TEMPLATE = r"C:\Users\22159\Desktop\算法\人工智能系-实验报告模板.docx"
-ROOT = r"C:\Users\22159\Documents\deepseek-harness\default-workspace\DS2026"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 报告模板默认取仓库上级目录的「人工智能系-实验报告模板.docx」，可用环境变量覆盖
+TEMPLATE = os.environ.get(
+    "REPORT_TEMPLATE",
+    os.path.join(ROOT, os.pardir, "人工智能系-实验报告模板.docx"),
+)
 
 HEAD_KEYS = [
     "实验目的",
